@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Quaderno Movimenti</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#172136">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+
+
+<style>
+:root {
+  --paper: #C7D1DE;
+  --paper-alt: #DCE2EA;
+  --panel: #FFFFFF;
+  --ink: #172136;
+  --ink-soft: #47536A;
+  --ink-faint: #7C889C;
+  --rule: #8C99AC;
+  --rule-strong: #57667C;
+  --entrata: #1E6B4A;
+  --entrata-bg: #DBEAE1;
+  --uscita: #8A2323;
+  --uscita-bg: #F1DCDC;
+  --accent-bar: #8A2323;
+  --focus: #172136;
+  --danger: #8A2323;
+  --shadow: none;
+  --radius: 2px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1A2330;
+    --paper-alt: #232E3D;
+    --panel: #202A38;
+    --ink: #DEE4EE;
+    --ink-soft: #A5B0C2;
+    --ink-faint: #6C7889;
+    --rule: #3B4756;
+    --rule-strong: #526071;
+    --entrata: #6FBF98;
+    --entrata-bg: #1E2E27;
+    --uscita: #D98A8A;
+    --uscita-bg: #33201F;
+    --accent-bar: #B0473F;
+    --focus: #DEE4EE;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1A2330;
+  --paper-alt: #232E3D;
+  --panel: #202A38;
+  --ink: #DEE4EE;
+  --ink-soft: #A5B0C2;
+  --ink-faint: #6C7889;
+  --rule: #3B4756;
+  --rule-strong: #526071;
+  --entrata: #6FBF98;
+  --entrata-bg: #1E2E27;
+  --uscita: #D98A8A;
+  --uscita-bg: #33201F;
+  --accent-bar: #B0473F;
+  --focus: #DEE4EE;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  border-top: 4px solid var(--accent-bar);
+}
+.mono { font-family: 'IBM Plex Mono', 'SF Mono', monospace; }
+
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 14px 80px;
+}
+
+header.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 14px;
+  margin-bottom: 4px;
+}
+header.top h1 {
+  font-size: 20px;
+  font-weight: 700;
+  font-style: italic;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+header.top .sub {
+  font-size: 11.5px;
+  font-style: italic;
+  color: var(--ink-soft);
+  margin-top: 1px;
+}
+.theme-btn {
+  background: var(--panel);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink-soft);
+  border-radius: var(--radius);
+  padding: 5px 9px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.section-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--ink);
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 7px 12px;
+}
+
+/* Quick entry form */
+form.entry {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.type-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.type-toggle button {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 14px;
+  padding: 9px 0;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--rule-strong);
+  background: var(--paper-alt);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.type-toggle button.active[data-type="entrata"] {
+  background: var(--entrata-bg);
+  border-color: var(--entrata);
+  color: var(--entrata);
+}
+.type-toggle button.active[data-type="uscita"] {
+  background: var(--uscita-bg);
+  border-color: var(--uscita);
+  color: var(--uscita);
+}
+
+.amount-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  border-bottom: 1.5px solid var(--rule-strong);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+.amount-row .sym { font-size: 22px; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; }
+.amount-row input {
+  border: none;
+  background: none;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--ink);
+  width: 100%;
+  outline: none;
+  padding: 0;
+}
+.amount-row input::placeholder { color: var(--ink-faint); }
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  margin-bottom: 4px;
+}
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field.full { grid-column: 1 / -1; }
+.field label {
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--ink);
+}
+.field input, .field select {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  padding: 8px 9px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  width: 100%;
+}
+.field input:focus, .field select:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.save-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 11px;
+  background: var(--paper-alt);
+  color: var(--ink);
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius);
+  font-family: 'Inter', sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  font-style: italic;
+  cursor: pointer;
+}
+.save-btn:active { opacity: .85; }
+
+/* Ledger list */
+.ledger-panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 4px 12px 8px;
+}
+.ledger-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 2px;
+}
+.ledger-head h2 {
+  font-size: 12.5px;
+  font-weight: 500;
+  text-transform: none;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.filter-row { display: flex; gap: 6px; }
+.filter-row button {
+  font-family: 'Inter', sans-serif;
+  font-size: 11.5px;
+  padding: 4px 9px;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-alt);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.filter-row button.active { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+
+.day-group { margin-bottom: 4px; }
+.day-label {
+  font-size: 11px;
+  color: var(--ink-faint);
+  padding: 12px 2px 4px;
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: .02em;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--rule);
+}
+.row .desc {
+  min-width: 0;
+}
+.row .desc .causale {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row .desc .nota {
+  font-size: 12px;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row .amt {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.row .amt.entrata { color: var(--entrata); }
+.row .amt.uscita { color: var(--uscita); }
+.row .actions { display: flex; gap: 4px; }
+.row .actions button {
+  background: none;
+  border: none;
+  color: var(--ink-faint);
+  font-size: 15px;
+  cursor: pointer;
+  padding: 4px 5px;
+  border-radius: var(--radius);
+  line-height: 1;
+}
+.row .actions button:hover { color: var(--ink); background: var(--paper-alt); }
+.row .actions button.confirm-delete {
+  color: var(--paper);
+  background: var(--danger);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+.row .actions button.confirm-delete:hover { background: var(--danger); color: var(--paper); }
+.row.exported { opacity: .5; }
+.row .badge {
+  font-size: 9.5px;
+  color: var(--ink-faint);
+  border: 1px solid var(--rule-strong);
+  border-radius: 20px;
+  padding: 1px 6px;
+  margin-left: 6px;
+}
+
+.empty {
+  text-align: center;
+  padding: 40px 10px;
+  color: var(--ink-faint);
+  font-size: 13.5px;
+}
+
+/* Export bar */
+.export-bar {
+  position: sticky;
+  bottom: 0;
+  margin-top: 22px;
+  padding: 12px 0 2px;
+  background: linear-gradient(to top, var(--paper) 60%, transparent);
+}
+.export-actions {
+  display: flex;
+  gap: 8px;
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+.export-actions button {
+  flex: 1;
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-style: italic;
+  padding: 9px 6px;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule-strong);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+.export-actions button.primary {
+  background: var(--ink);
+  color: var(--panel);
+  border-color: var(--ink);
+}
+.export-note {
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-align: center;
+  margin-top: 6px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12.5px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+  z-index: 50;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 420px) {
+  .field-grid { grid-template-columns: 1fr; }
+}
+[hidden]{display:none!important}.wrap{padding-bottom:12px}.settings{padding-top:0}.settings button{font:inherit;padding:9px;margin:4px 0;border:1px solid var(--rule-strong);background:var(--panel);color:var(--ink);border-radius:8px}#totals{font-size:12px;padding:8px 0}.save-btn{background:var(--ink);color:var(--panel);border-radius:9px}.field input,.field select{font-size:16px;min-height:40px;border-radius:7px}.field-grid{gap:7px 10px}.field-grid .field:not(.full){min-width:0}form.entry{padding:10px}.section-title{border-radius:8px 8px 0 0}.export-bar{position:static}.row .actions button{min-width:30px;min-height:34px}.settings details{padding:12px;background:var(--paper-alt);border-radius:8px}.settings summary{cursor:pointer;font-weight:600}@media(max-width:420px){.field-grid{grid-template-columns:1fr 1fr}.wrap{padding:10px}.amount-row{margin-bottom:9px}.type-toggle{margin-bottom:8px}.field label{font-size:11px}.row{gap:4px}.row .actions{gap:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>Quaderno Movimenti</h1>
+      <div class="sub">Appunti veloci — da riportare poi nel database</div>
+    </div>
+    <button class="theme-btn" id="themeToggle" type="button">Tema</button>
+  </header>
+
+  <div class="section-title">Inserimento</div>
+  <form class="entry" id="entryForm" autocomplete="off">
+    <div class="type-toggle">
+      <button type="button" data-type="entrata">Entrata</button>
+      <button type="button" data-type="uscita" class="active">Uscita</button>
+    </div>
+
+    <div class="amount-row">
+      <span class="sym">€</span>
+      <input type="text" inputmode="decimal" id="importo" placeholder="0,00" required>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="data">Data</label>
+        <input type="date" id="data" required>
+      </div>
+      <div class="field">
+        <label for="competenza">Competenza</label>
+        <input type="number" id="competenza" placeholder="es. 2026">
+      </div>
+      <div class="field full">
+        <label for="causale">Causale</label>
+        <select id="causale" required></select>
+      </div>
+      <div class="field full" id="causaleAltroWrap" style="display:none;">
+        <label for="causaleAltro">Nuova causale (non ancora in elenco)</label>
+        <input type="text" id="causaleAltro" placeholder="nome della nuova causale">
+      </div>
+      <div class="field full">
+        <label for="periodoCausale">Periodo</label>
+        <select id="periodoCausale"></select>
+      </div>
+      <div class="field full" id="periodoAltroWrap" style="display:none;">
+        <label for="periodoAltro">Nuovo periodo (non ancora in elenco)</label>
+        <input type="text" id="periodoAltro" placeholder="es. Gennaio">
+      </div>
+      <div class="field full">
+        <label for="descrizione">Sottocausale</label>
+        <select id="descrizione" disabled></select>
+      </div>
+      <div class="field full" id="descrizioneAltroWrap" style="display:none;">
+        <label for="descrizioneAltro">Nuova sottocausale (non ancora in elenco)</label>
+        <input type="text" id="descrizioneAltro" placeholder="nome della nuova sottocausale">
+      </div>
+      <div class="field full">
+        <label for="nota">Specifica</label>
+        <input type="text" id="nota" placeholder="dettaglio facoltativo">
+      </div>
+    </div>
+
+    <button type="submit" class="save-btn">Annota movimento</button>
+  <button id="cancelEdit" type="button" class="save-btn" hidden>Annulla modifica</button></form>
+
+  <div class="section-title">Movimenti</div>
+  <div class="ledger-panel">
+    <div class="ledger-head">
+      <h2 id="ledgerCount">0 movimenti</h2>
+
+    </div>
+
+    <div id="totals"></div><div id="list"></div>
+  </div>
+
+  <div class="export-bar">
+    <div class="export-actions">
+      <button type="button" id="csvBtn" class="primary">Salva CSV</button>
+      <button type="button" id="emailBtn">Invia CSV per e-mail</button>
+    </div>
+    <div class="export-note">Esporta i movimenti. Dopo aver verificato il risultato in Access, conferma per svuotare il quaderno. In caso di scarti, usa ✓ solo sui movimenti importati.</div><button id="confirmExport" type="button" class="save-btn" hidden>Conferma importazione in Access</button><div class="export-note"></div>
+  </div>
+
+</div>
+
+<div class="wrap settings"><details><summary>Impostazioni e backup</summary><p id="configInfo"></p><div class="field"><label for="emailRecipient">Indirizzo e-mail predefinito</label><input id="emailRecipient" type="email" autocomplete="email" placeholder="nome@esempio.it"><button type="button" id="saveEmail">Salva indirizzo</button></div><button id="configBtn">Importa configurazione Access</button><input id="configFile" type="file" accept=".json" hidden><button id="backupBtn">Salva backup JSON</button><button id="restoreBtn">Ripristina backup</button><input id="restoreFile" type="file" accept=".json" hidden></details></div><div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var STORE_KEY = 'quaderno-movimenti-v1';
+  var THEME_KEY = 'quaderno-tema-v1';
+  var currentType = 'uscita';
+  var entries = [];
+
+  // Tabella di lookup Causale (da Access) — elenco completo delle voci attive.
+  // liquidazione = periodicità in mesi, usata per suggerire il Rateo.
+  var CONFIG_KEY = 'quaderno-config-v2';
+  var initialConfig = {versione:1,dataEsportazione:"Non importata",causali:[],sottocausali:[],periodicita:[],periodi:[]};
+  var config = initialConfig, CAUSALI=[], SOTTOCAUSALI=[], PERIODI=[];
+  var editingId = null, lastExport = [];
+  function validateConfig(c){
+    if(!c || c.versione !== 1) throw Error('Versione configurazione non valida');
+    var specs=[['causali','Id_causale','Causale'],['sottocausali','Id_Sottocausali','Descrizione'],['periodicita','ID','Pagamento'],['periodi','ID','Periodo']];
+    specs.forEach(function(spec){var seen=new Set(); if(!Array.isArray(c[spec[0]]) || !c[spec[0]].length) throw Error('Tabella mancante: '+spec[0]); c[spec[0]].forEach(function(r){if(!r || !Number.isSafeInteger(r[spec[1]]) || seen.has(r[spec[1]]) || typeof r[spec[2]]!=='string' || !r[spec[2]].trim()) throw Error('Voce non valida: '+spec[0]); seen.add(r[spec[1]]);});});
+    c.causali.forEach(function(r){if(!['ENTRATE','USCITE'].includes(r.Natura) || typeof r.Obsoleta!=='boolean' || (r.Liquidazione!==null && !c.periodicita.some(p=>String(p.ID)===String(r.Liquidazione)))) throw Error('Causale non valida: '+r.Causale);});
+    c.sottocausali.forEach(function(r){if(typeof r.Obsoleta!=='boolean' || (r.Id_cau!==null && !c.causali.some(p=>p.Id_causale===r.Id_cau))) throw Error('Sottocausale non valida: '+r.Descrizione);});
+    c.periodi.forEach(function(r){if(!Number.isSafeInteger(r.IDPeriodoCausale)) throw Error('Periodo non valido');});
+    return c;
+  }
+  function applyConfig(c){
+    config=c;
+    CAUSALI=c.causali.map(r=>({id:r.Id_causale,nome:r.Causale,natura:r.Natura==='ENTRATE'?'entrata':'uscita',obsoleta:r.Obsoleta,liquidazione:r.Liquidazione===null?null:Number(r.Liquidazione)}));
+    SOTTOCAUSALI=c.sottocausali.filter(r=>r.Id_cau!==null && ![8,23].includes(r.Id_Sottocausali)).map(r=>({id:r.Id_Sottocausali,nome:r.Descrizione,idCau:r.Id_cau,obsoleta:r.Obsoleta}));
+    PERIODI=c.periodi.filter(r=>c.periodicita.some(p=>p.ID===r.IDPeriodoCausale)).map(r=>({id:r.ID,nome:r.Periodo,gruppo:r.IDPeriodoCausale,soloCau:[28,29].includes(r.ID)?[23,24]:null}));
+  }
+  try {var stored=localStorage.getItem(CONFIG_KEY); if(stored) config=validateConfig(JSON.parse(stored));} catch(e){config=initialConfig;}
+  applyConfig(config);
+  function loadEntries(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      entries = raw ? JSON.parse(raw) : [];
+    } catch(e){ entries = []; }
+  }
+  function saveEntries(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(entries)); return true; }
+    catch(e){ showToast('Impossibile salvare — memoria del browser piena o bloccata'); return false; }
+  }
+
+  function todayISO(){
+    var d = new Date();
+    var tz = d.getTimezoneOffset() * 60000;
+    return new Date(d - tz).toISOString().slice(0,10);
+  }
+  function dateLabel(iso){
+    var d = new Date(iso + 'T00:00:00');
+    var opts = { weekday:'short', day:'numeric', month:'short' };
+    var s = d.toLocaleDateString('it-IT', opts);
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function fmtMoney(n){
+    return n.toLocaleString('it-IT', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  }
+  function fmtDateIT(iso){
+    if(!iso) return '';
+    var p = iso.split('-');
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+  function uid(){
+    return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  }
+
+  var toastEl = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1800);
+  }
+
+  // Theme
+  var root = document.documentElement;
+  function applyTheme(t){
+    if(t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+    else root.removeAttribute('data-theme');
+  }
+  (function initTheme(){
+    var saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch(e){}
+    applyTheme(saved);
+  })();
+  document.getElementById('themeToggle').addEventListener('click', function(){
+    var current = root.getAttribute('data-theme');
+    var next = current === 'dark' ? 'light' : (current === 'light' ? null : 'dark');
+    applyTheme(next);
+    try {
+      if(next) localStorage.setItem(THEME_KEY, next);
+      else localStorage.removeItem(THEME_KEY);
+    } catch(e){}
+  });
+
+  // Type toggle — filtra l'elenco delle Causali mostrate
+  var typeButtons = document.querySelectorAll('.type-toggle button');
+  function setType(t){
+    currentType = t;
+    typeButtons.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-type') === t); });
+    buildCausaleOptions(t);
+    populateDescrizione(null);
+    updatePeriodoDisponibilita(null);
+  }
+  typeButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      setType(btn.getAttribute('data-type'));
+    });
+  });
+
+  // Causale select, popolato dalla tabella di lookup e filtrato per Natura
+  var causaleSelect = document.getElementById('causale');
+  var causaleAltroWrap = document.getElementById('causaleAltroWrap');
+  var causaleAltroInput = document.getElementById('causaleAltro');
+  function buildCausaleOptions(type){
+    var list = CAUSALI.filter(function(c){ return c.natura === type && !c.obsoleta; });
+    list.sort(function(a,b){ return a.nome.localeCompare(b.nome, 'it'); });
+    causaleSelect.innerHTML =
+      '<option value="" disabled selected>— seleziona —</option>' +
+      list.map(function(c){ return '<option value="' + c.id + '">' + escapeHTML(c.nome) + '</option>'; }).join('') +
+      '<option value="altro">Altro (non in elenco)…</option>';
+    causaleAltroWrap.style.display = 'none';
+    causaleAltroInput.value = '';
+  }
+  buildCausaleOptions(currentType);
+
+  function findCausale(id){
+    return CAUSALI.find(function(c){ return String(c.id) === String(id); });
+  }
+
+  var descrizioneSelect = document.getElementById('descrizione');
+  var descrizioneAltroWrap = document.getElementById('descrizioneAltroWrap');
+  var descrizioneAltroInput = document.getElementById('descrizioneAltro');
+  function findSottocausale(id){
+    return SOTTOCAUSALI.find(function(s){ return String(s.id) === String(id); });
+  }
+  function populateDescrizione(causaleId){
+    descrizioneAltroWrap.style.display = 'none';
+    descrizioneAltroInput.value = '';
+    if(!causaleId || causaleId === 'altro'){
+      descrizioneSelect.innerHTML = '<option value="">(seleziona prima la causale)</option>';
+      descrizioneSelect.disabled = true; descrizioneSelect.closest('.field').hidden = true;
+      return;
+    }
+    var matches = SOTTOCAUSALI.filter(function(s){ return !s.obsoleta && String(s.idCau) === String(causaleId); });
+    matches.sort(function(a,b){ return a.nome.localeCompare(b.nome, 'it'); });
+    if(!matches.length){
+      descrizioneSelect.innerHTML = '<option value="">(nessuna sottocausale prevista)</option>';
+      descrizioneSelect.disabled = true; descrizioneSelect.closest('.field').hidden = true;
+      return;
+    }
+    descrizioneSelect.disabled = false; descrizioneSelect.closest('.field').hidden = false;
+    descrizioneSelect.innerHTML =
+      '<option value="" selected>— nessuna —</option>' +
+      matches.map(function(s){ return '<option value="' + s.id + '">' + escapeHTML(s.nome) + '</option>'; }).join('') +
+      '<option value="altro">Altro (non in elenco)…</option>';
+  }
+  descrizioneSelect.addEventListener('change', function(){
+    if(descrizioneSelect.value === 'altro'){
+      descrizioneAltroWrap.style.display = '';
+      descrizioneAltroInput.focus();
+    } else {
+      descrizioneAltroWrap.style.display = 'none';
+    }
+  });
+
+  causaleSelect.addEventListener('change', function(){
+    var val = causaleSelect.value;
+    if(val === 'altro'){
+      causaleAltroWrap.style.display = '';
+      causaleAltroInput.focus();
+      populateDescrizione(null);
+      updatePeriodoDisponibilita(null);
+      return;
+    }
+    causaleAltroWrap.style.display = 'none';
+    populateDescrizione(val);
+    updatePeriodoDisponibilita(val);
+  });
+  populateDescrizione(null);
+
+  // Periodo causale select — mostra solo il gruppo di Pagamento che corrisponde
+  // alla Liquidazione della Causale scelta (1=Mensile, 2=Bimestrale, 3=Trimestrale,
+  // 4=Quadrimestrale, 5=Semestrale); disabilitato del tutto se la Causale non ha Liquidazione.
+  var periodoSelect = document.getElementById('periodoCausale');
+  var periodoAltroWrap = document.getElementById('periodoAltroWrap');
+  var periodoAltroInput = document.getElementById('periodoAltro');
+  var GRUPPO_PER_LIQUIDAZIONE = {1:'Mensile', 2:'Bimestrale', 3:'Trimestrale', 4:'Quadrimestrale', 5:'Semestrale'};
+  function buildPeriodoOptions(causaleId){
+    var c = findCausale(causaleId);
+    var gruppo = c ? c.liquidazione : null;
+    var voci = gruppo ? PERIODI.filter(function(p){
+      if(p.gruppo !== gruppo) return false;
+      if(p.soloCau && p.soloCau.indexOf(Number(causaleId)) === -1) return false;
+      return true;
+    }) : [];
+    var html = '<option value="" selected>— nessuno —</option>';
+    if(voci.length){
+      html += '<optgroup label="' + gruppo + '">' + voci.map(function(p){
+        return '<option value="' + p.id + '">' + escapeHTML(p.nome) + '</option>';
+      }).join('') + '</optgroup>';
+    }
+    html += '<option value="altro">Altro (non in elenco)…</option>';
+    periodoSelect.innerHTML = html;
+  }
+  function updatePeriodoDisponibilita(causaleId){
+    var c = findCausale(causaleId);
+    var abilitato = !!(c && config.periodicita.some(p=>p.ID===c.liquidazione));
+    periodoSelect.closest('.field').hidden = !abilitato;
+    periodoAltroWrap.style.display = 'none'; periodoAltroInput.value = '';
+    if(abilitato) buildPeriodoOptions(causaleId);
+    periodoSelect.disabled = !abilitato;
+    if(!abilitato){
+      periodoSelect.value = '';
+      periodoAltroWrap.style.display = 'none';
+      periodoAltroInput.value = '';
+    }
+  }
+  buildPeriodoOptions(null);
+  updatePeriodoDisponibilita(null);
+  periodoSelect.addEventListener('change', function(){
+    if(periodoSelect.value === 'altro'){
+      periodoAltroWrap.style.display = '';
+      periodoAltroInput.focus();
+    } else {
+      periodoAltroWrap.style.display = 'none';
+      if(periodoSelect.value){
+        var nota = document.getElementById('nota'); if(!nota.value.trim() || nota.value===nota.dataset.auto) {nota.value=periodoSelect.options[periodoSelect.selectedIndex].text; nota.dataset.auto=nota.value;}
+      }
+    }
+  });
+  periodoAltroInput.addEventListener('input', function(){
+    var nota=document.getElementById('nota'); if(!nota.value.trim() || nota.value===nota.dataset.auto){nota.value=periodoAltroInput.value; nota.dataset.auto=nota.value;}
+  });
+
+  // Form
+  var form = document.getElementById('entryForm');
+  var importoInput = document.getElementById('importo');
+  var dataInput = document.getElementById('data');
+  var competenzaInput = document.getElementById('competenza');
+  dataInput.value = todayISO();
+  competenzaInput.value = new Date().getFullYear();
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var raw = importoInput.value.trim();
+    if(/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(raw)) raw=raw.replace(/\./g,'');
+    var val = /^\d+(?:[,.]\d{1,2})?$/.test(raw) ? Number(raw.replace(',','.')) : NaN;
+    if(!Number.isFinite(val) || val <= 0 || !Number.isSafeInteger(Math.round(val*100))){
+      showToast('Inserisci un importo valido');
+      importoInput.focus();
+      return;
+    }
+    var selVal = causaleSelect.value;
+    if(!selVal){
+      showToast('Seleziona una causale');
+      causaleSelect.focus();
+      return;
+    }
+    var causaleObj = findCausale(selVal);
+    var causaleId = causaleObj ? causaleObj.id : '';
+    var causaleNome = causaleObj ? causaleObj.nome : causaleAltroInput.value.trim();
+    if(selVal === 'altro' && !causaleNome){
+      showToast('Scrivi il nome della nuova causale');
+      causaleAltroInput.focus();
+      return;
+    }
+    if(!periodoSelect.disabled && !periodoSelect.value){
+      showToast('Periodo previsto per questa causale: selezionalo');
+      periodoSelect.focus();
+      return;
+    }
+    if(periodoSelect.value === 'altro' && !periodoAltroInput.value.trim()){
+      showToast('Scrivi il nuovo periodo');
+      periodoAltroInput.focus();
+      return;
+    }
+    if(!descrizioneSelect.disabled && !descrizioneSelect.value){
+      showToast('Sottocausale prevista per questa causale: selezionala');
+      descrizioneSelect.focus();
+      return;
+    }
+    if(descrizioneSelect.value === 'altro' && !descrizioneAltroInput.value.trim()){
+      showToast('Scrivi il nome della nuova sottocausale');
+      descrizioneAltroInput.focus();
+      return;
+    }
+    var entry = {
+      id: editingId || uid(),
+      tipo: currentType,
+      importo: Math.round(val * 100) / 100,
+      data: dataInput.value || todayISO(),
+      causaleId: causaleId,
+      causale: causaleNome,
+      nota: document.getElementById('nota').value.trim(),
+      competenza: document.getElementById('competenza').value.trim(),
+      periodoCausale: periodoSelect.value === 'altro' ? periodoAltroInput.value.trim() : periodoSelect.value,
+      descrizioneId: (descrizioneSelect.value && descrizioneSelect.value !== 'altro') ? descrizioneSelect.value : '',
+      descrizione: descrizioneSelect.value === 'altro'
+        ? descrizioneAltroInput.value.trim()
+        : (findSottocausale(descrizioneSelect.value) ? findSottocausale(descrizioneSelect.value).nome : ''),
+      esportato: false,
+      createdAt: Date.now()
+    };
+    var previous=entries.slice();
+    if(editingId) entries=entries.map(e=>e.id===editingId?entry:e); else entries.unshift(entry);
+    if(!saveEntries()){entries=previous; return;}
+    editingId=null; form.querySelector('.save-btn').textContent='Annota movimento'; document.getElementById('cancelEdit').hidden=true;
+    render();
+    showToast('Movimento annotato');
+
+    importoInput.value = '';
+    causaleSelect.value = '';
+    causaleAltroWrap.style.display = 'none';
+    causaleAltroInput.value = '';
+    document.getElementById('nota').value = '';
+    populateDescrizione(null);
+    updatePeriodoDisponibilita(null);
+    competenzaInput.value = new Date().getFullYear();
+    dataInput.value = todayISO();
+    importoInput.focus();
+  });
+
+  function escapeAttr(s){
+    return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+  }
+  function escapeHTML(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  var confirmDeleteId = null;
+  var confirmDeleteTimer;
+  function deleteEntry(id){
+    var old=entries; entries = entries.filter(function(e){ return e.id !== id; });
+    if(!saveEntries()){entries=old;return;}
+    if(editingId===id)resetEdit();
+    render();
+  }
+  function render(){
+    refreshExport();
+    var list = document.getElementById('list');
+    var filtered = entries.filter(function(e){
+      return !e.esportato;
+    });
+
+    document.getElementById('totals').textContent='Entrate € '+fmtMoney(filtered.filter(e=>e.tipo==='entrata').reduce((a,e)=>a+e.importo,0))+' · Uscite € '+fmtMoney(filtered.filter(e=>e.tipo==='uscita').reduce((a,e)=>a+e.importo,0));
+    var countEl = document.getElementById('ledgerCount');
+    var openCount = entries.filter(function(e){ return !e.esportato; }).length;
+    countEl.textContent = openCount + ' movimenti da riportare';
+
+    if(filtered.length === 0){
+      list.innerHTML = '<div class="empty">' + 'Quaderno vuoto.<br>Annota un nuovo movimento.' + '</div>';
+      return;
+    }
+
+    var groups = {};
+    var order = [];
+    filtered.forEach(function(e){
+      if(!groups[e.data]){ groups[e.data] = []; order.push(e.data); }
+      groups[e.data].push(e);
+    });
+    order.sort(function(a,b){ return a < b ? 1 : -1; });
+
+    var html = '';
+    order.forEach(function(dateKey){
+      html += '<div class="day-group"><div class="day-label">' + dateLabel(dateKey) + '</div>';
+      groups[dateKey].forEach(function(e){
+        var sign = e.tipo === 'entrata' ? '+' : '\u2212';
+        var causaleText = e.causale || (e.tipo === 'entrata' ? 'Entrata' : 'Uscita');
+        var pending = (e.id === confirmDeleteId);
+        html += '<div class="row' + (e.esportato ? ' exported' : '') + '">';
+        html += '<div class="desc"><div class="causale">' + escapeHTML(causaleText) + (e.esportato ? '<span class="badge">riportato</span>' : '') + '</div>';
+        html += '<div class="nota">' + escapeHTML([e.descrizione,e.nota].filter(Boolean).join(' · ')) + '</div></div>';
+        html += '<div class="amt ' + e.tipo + '">' + sign + ' ' + fmtMoney(e.importo) + '</div>';
+        html += '<div class="actions">';
+        if(pending){
+          html += '<button type="button" data-act="confirm-delete" data-id="' + e.id + '" class="confirm-delete">Elimina?</button>';
+          html += '<button type="button" data-act="cancel-delete" data-id="' + e.id + '" title="Annulla">\u2715</button>';
+        } else {
+          if(!e.esportato) html += '<button type="button" data-act="edit" data-id="' + escapeAttr(e.id) + '" title="Modifica">✎</button>';
+          html += '<button type="button" data-act="duplicate" data-id="' + escapeAttr(e.id) + '" title="Duplica">⧉</button>';
+          if(lastExport.some(x=>x.id===e.id && x.snapshot===JSON.stringify(e))) html += '<button type="button" data-act="imported" data-id="' + escapeAttr(e.id) + '" title="Conferma importazione di questo movimento">✓</button>';
+          html += '<button type="button" data-act="delete" data-id="' + e.id + '" title="Elimina">\u2715</button>';
+        }
+        html += '</div></div>';
+      });
+      html += '</div>';
+    });
+    list.innerHTML = html;
+
+    list.querySelectorAll('button[data-act]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var id = btn.getAttribute('data-id');
+        var act = btn.getAttribute('data-act');
+        clearTimeout(confirmDeleteTimer);
+        if(act === 'delete'){
+          confirmDeleteId = id;
+          render();
+          confirmDeleteTimer = setTimeout(function(){ confirmDeleteId = null; render(); }, 4000);
+        } else if(act === 'confirm-delete'){
+          confirmDeleteId = null;
+          deleteEntry(id);
+        } else if(act === 'cancel-delete'){
+          confirmDeleteId = null;
+          render();
+        } else if(act === 'edit' || act === 'duplicate'){
+          editEntry(id,act==='duplicate');
+        } else if(act === 'imported'){
+          if(confirm('Confermi che questo movimento è presente in Access? Verrà eliminato dal quaderno.')) { clearImported([id]); }
+        }
+      });
+    });
+  }
+
+  // Export
+  function getExportSet(){
+    var pending = entries.filter(function(e){ return !e.esportato; });
+    var invalid=pending.filter(e=>{var c=findCausale(e.causaleId);if(!c||c.obsoleta||c.natura!==e.tipo)return true;var ss=SOTTOCAUSALI.filter(x=>x.idCau===c.id&&!x.obsoleta);if(ss.length&&!ss.some(x=>String(x.id)===String(e.descrizioneId)))return true;if(e.descrizioneId&&!ss.some(x=>String(x.id)===String(e.descrizioneId)))return true;if(c.liquidazione&&!PERIODI.some(p=>String(p.id)===String(e.periodoCausale)&&p.gruppo===c.liquidazione&&(!p.soloCau||p.soloCau.includes(c.id))))return true;return false;});if(invalid.length){alert('Esportazione bloccata: '+invalid.length+' movimenti con voci non riconosciute o obsolete. Aggiorna la configurazione e correggili.');return [];}return pending;
+  }
+
+  function toCSVValue(v){
+    v = (v === undefined || v === null) ? '' : String(v);
+    if(v.indexOf(';') > -1 || v.indexOf('"') > -1 || v.indexOf('\n') > -1){
+      return '"' + v.replace(/"/g,'""') + '"';
+    }
+    return v;
+  }
+
+  function buildRows(list){
+    var header = ['Competenza','Data','Causale','PeriodoCausale','Descrizione','Specifica','Entrate','Uscite'];
+    var rows = [header];
+    list.forEach(function(e){
+      rows.push([
+        e.competenza || '',
+        fmtDateIT(e.data),
+        e.causaleId || e.causale || '',
+        e.periodoCausale || '',
+        e.descrizioneId || e.descrizione || '',
+        String(e.nota || '').replace(/[\r\n\t]+/g,' '),
+        e.tipo === 'entrata' ? fmtMoney(e.importo) : '',
+        e.tipo === 'uscita' ? fmtMoney(e.importo) : ''
+      ]);
+    });
+    return rows;
+  }
+
+  document.getElementById('csvBtn').addEventListener('click', async function(){
+    var set = getExportSet();
+    if(!set.length){ showToast('Nessun movimento da esportare'); return; }
+    var rows = buildRows(set);
+    var csv = rows.map(function(r){ return r.map(toCSVValue).join(';'); }).join('\r\n');
+    var filename = 'movimenti_' + todayISO() + '.csv';
+    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+
+    var saved = false;
+    if(!saved){
+      try {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+        saved = true;
+      } catch(err){
+        showToast('Impossibile salvare il file qui');
+        return;
+      }
+    }
+
+    recordExport(set); showToast('CSV generato. Conferma dopo importazione in Access');
+  });
+
+  function downloadJSON(obj,name){var a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+
+  var emailInput=document.getElementById('emailRecipient');
+  try{emailInput.value=localStorage.getItem('quaderno-email')||'';}catch(e){}
+  document.getElementById('saveEmail').onclick=function(){
+    emailInput.value=emailInput.value.trim();
+    if(!emailInput.checkValidity()){showToast('Indirizzo e-mail non valido');return;}
+    try{localStorage.setItem('quaderno-email',emailInput.value);showToast('Destinatario salvato');}catch(e){showToast('Impossibile salvare il destinatario');}
+  };
+  document.getElementById('emailBtn').onclick=async function(){
+    var set=getExportSet();if(!set.length){showToast('Nessun movimento da esportare');return;}
+    var recipient=emailInput.value.trim();if(!emailInput.checkValidity()){showToast('Indirizzo e-mail non valido');return;}
+    var name='movimenti_'+todayISO()+'.csv';
+    var contents='\uFEFF'+buildRows(set).map(r=>r.map(toCSVValue).join(';')).join('\r\n');
+    var subject='Quaderno Movimenti – '+fmtDateIT(todayISO());
+    var body='In allegato i movimenti da importare in Access.';
+    var snapshots=set.map(e=>({id:e.id,snapshot:JSON.stringify(e)}));
+    function ready(){lastExport=snapshots;refreshExport();render();showToast('Verifica l’importazione in Access prima di confermare');}
+    if(window.AndroidFiles){
+      if(window.qmPending){showToast('Operazione già in corso');return;}
+      window.qmPending=function(ok){window.qmPending=null;if(ok)ready();else showToast('Apertura e-mail non riuscita');};
+      try{AndroidFiles.email(name,contents,recipient,subject,body);}catch(e){window.qmPending(false);}return;
+    }
+    var file=new File([contents],name,{type:'text/csv'});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:subject,text:body+(recipient?'\nDestinatario: '+recipient:'')});ready();return;}
+      catch(e){if(e.name==='AbortError')return;}
+    }
+    if(!confirm('Il browser non consente di allegare direttamente il CSV. Salvare il file e aprire la posta? Dovrai allegarlo manualmente.'))return;
+    try{var u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);ready();location.href='mailto:'+encodeURIComponent(recipient)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);}catch(e){showToast('Usa Salva CSV e allega il file manualmente');}
+  };
+
+  function refreshExport(){
+    lastExport=lastExport.filter(x=>entries.some(e=>!e.esportato&&x.id===e.id&&x.snapshot===JSON.stringify(e)));
+    try{localStorage.setItem('quaderno-last-export-v2',JSON.stringify(lastExport));}catch(e){}
+    document.getElementById('confirmExport').hidden=!lastExport.length;
+  }
+  function recordExport(set){lastExport=set.map(e=>({id:e.id,snapshot:JSON.stringify(e)}));refreshExport();render();}
+  function clearImported(ids){
+    var old=entries;
+    entries=entries.filter(e=>!ids.includes(e.id)||!lastExport.some(x=>x.id===e.id&&x.snapshot===JSON.stringify(e)));
+    var removed=old.length-entries.length;
+    if(!removed){showToast('Nessun movimento corrispondente al CSV');return;}
+    if(!saveEntries()){entries=old;return;}
+    if(ids.includes(editingId))resetEdit();
+    refreshExport();render();showToast(removed+' movimenti eliminati dal quaderno');
+  }
+  document.getElementById('confirmExport').onclick=function(){
+    if(!confirm('Confermi che tutti i movimenti dell’ultimo CSV sono presenti in Access? I movimenti esportati e non modificati saranno eliminati definitivamente dal quaderno. In caso di scarti, annulla e usa le spunte individuali.'))return;
+    clearImported(lastExport.map(x=>x.id));
+  };
+  function resetEdit(){editingId=null;form.querySelector('.save-btn').textContent='Annota movimento';document.getElementById('cancelEdit').hidden=true;form.reset();setType('uscita');dataInput.value=todayISO();competenzaInput.value=new Date().getFullYear();}
+  document.getElementById('cancelEdit').onclick=resetEdit;
+  function editEntry(id,duplicate){var e=entries.find(x=>x.id===id);if(!e)return;resetEdit();setType(e.tipo);importoInput.value=String(e.importo).replace('.',',');dataInput.value=duplicate?todayISO():e.data;competenzaInput.value=duplicate?new Date().getFullYear():e.competenza;causaleSelect.value=String(e.causaleId||'altro');if(!causaleSelect.value)causaleSelect.value='altro';causaleSelect.dispatchEvent(new Event('change'));if(causaleSelect.value==='altro')causaleAltroInput.value=e.causale; if(!descrizioneSelect.disabled){descrizioneSelect.value=String(e.descrizioneId||'altro');if(!descrizioneSelect.value)descrizioneSelect.value='altro';descrizioneSelect.dispatchEvent(new Event('change'));if(descrizioneSelect.value==='altro')descrizioneAltroInput.value=e.descrizione||'';}if(!periodoSelect.disabled){periodoSelect.value=String(e.periodoCausale||'');if(!periodoSelect.value&&e.periodoCausale){periodoSelect.value='altro';periodoAltroInput.value=e.periodoCausale;}periodoSelect.dispatchEvent(new Event('change'));}document.getElementById('nota').value=e.nota||'';editingId=duplicate?null:e.id;form.querySelector('.save-btn').textContent=duplicate?'Annota copia':'Salva modifica';document.getElementById('cancelEdit').hidden=false;window.scrollTo(0,0);}
+  function configInfo(){if(!config.causali.length){document.querySelector(".settings details").open=true;document.getElementById("configInfo").textContent="Prima configurazione: importa il file JSON esportato da Access (oppure ripristina un backup).";form.querySelector(".save-btn").disabled=true;return;}form.querySelector(".save-btn").disabled=false;document.getElementById('configInfo').textContent='Configurazione Access: '+config.dataEsportazione+' · '+CAUSALI.filter(c=>!c.obsoleta).length+' causali attive';}
+  document.getElementById('configBtn').onclick=()=>document.getElementById('configFile').click();
+  document.getElementById('configFile').onchange=async function(){try{var c=validateConfig(JSON.parse((await this.files[0].text()).replace(/^\uFEFF/,'')));if(!confirm('Aggiornare le tabelle? I movimenti restano invariati.'))return;localStorage.setItem(CONFIG_KEY,JSON.stringify(c));applyConfig(c);resetEdit();configInfo();render();showToast('Configurazione aggiornata');}catch(e){showToast('Configurazione non importata: '+e.message);}finally{this.value='';}};
+  document.getElementById('backupBtn').onclick=()=>downloadJSON({versione:2,configurazione:config,movimenti:entries},'Backup_Quaderno_'+todayISO()+'.json');
+  document.getElementById('restoreBtn').onclick=()=>document.getElementById('restoreFile').click();
+  document.getElementById('restoreFile').onchange=async function(){try{var b=JSON.parse((await this.files[0].text()).replace(/^\uFEFF/,''));var c=validateConfig(b.configurazione);if(b.versione!==2||!Array.isArray(b.movimenti))throw Error('Backup non valido');var ids=new Set();b.movimenti.forEach(e=>{if(!e||typeof e.id!=='string'||!/^[-a-zA-Z0-9]+$/.test(e.id)||ids.has(e.id)||!['entrata','uscita'].includes(e.tipo)||typeof e.importo!=='number'||!Number.isFinite(e.importo)||e.importo<=0||typeof e.data!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.data)||typeof e.esportato!=='boolean')throw Error('Movimento non valido');ids.add(e.id);});if(!confirm('Sostituire tutti i movimenti e la configurazione con il backup?'))return;var old=entries,oldConfig=config;localStorage.setItem(CONFIG_KEY,JSON.stringify(c));entries=b.movimenti.filter(e=>!e.esportato);if(!saveEntries()){entries=old;localStorage.setItem(CONFIG_KEY,JSON.stringify(oldConfig));throw Error('Salvataggio non riuscito');}applyConfig(c);lastExport=[];localStorage.removeItem('quaderno-last-export-v2');document.getElementById('confirmExport').hidden=true;resetEdit();configInfo();render();showToast('Backup ripristinato');}catch(e){showToast('Ripristino non riuscito: '+e.message);}finally{this.value='';}};
+  dataInput.onchange=()=>{if(dataInput.value)competenzaInput.value=dataInput.value.slice(0,4);};
+  loadEntries();
+  var oldEntries=entries; entries=entries.filter(e=>!e.esportato); if(entries.length!==oldEntries.length&&!saveEntries())entries=oldEntries;
+  try{lastExport=JSON.parse(localStorage.getItem('quaderno-last-export-v2')||'[]');refreshExport();}catch(e){lastExport=[];}
+  configInfo();render();
+})();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(console.error);}</script>
+</body>
+</html>
